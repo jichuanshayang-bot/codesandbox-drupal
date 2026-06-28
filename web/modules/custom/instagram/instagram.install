@@ -1,0 +1,589 @@
+<?php
+
+/**
+ * @file
+ * Install / uninstall hooks for the Instagram module.
+ *
+ * Creates the "instagram_post" content type with image, caption and likes
+ * fields, enables comments, and seeds a few sample posts so the feed is not
+ * empty on first visit.
+ */
+
+use Drupal\comment\Entity\CommentType;
+use Drupal\field\Entity\FieldConfig;
+use Drupal\field\Entity\FieldStorageConfig;
+use Drupal\file\Entity\File;
+use Drupal\node\Entity\Node;
+use Drupal\node\Entity\NodeType;
+
+/**
+ * Implements hook_schema().
+ */
+function instagram_schema() {
+  $schema['instagram_follow'] = [
+    'description' => 'User-to-user follow relationships.',
+    'fields' => [
+      'id' => [
+        'type' => 'serial',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+      'follower_uid' => [
+        'description' => 'The user who follows.',
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+      'following_uid' => [
+        'description' => 'The user being followed.',
+        'type' => 'int',
+        'unsigned' => TRUE,
+        'not null' => TRUE,
+      ],
+      'created' => [
+        'type' => 'int',
+        'not null' => TRUE,
+        'default' => 0,
+      ],
+    ],
+    'primary key' => ['id'],
+    'unique keys' => [
+      'follow_pair' => ['follower_uid', 'following_uid'],
+    ],
+    'indexes' => [
+      'following' => ['following_uid'],
+      'follower' => ['follower_uid'],
+    ],
+  ];
+
+  foreach (['instagram_like', 'instagram_save'] as $table) {
+    $schema[$table] = [
+      'description' => 'Per-user engagement (' . $table . ').',
+      'fields' => [
+        'id' => ['type' => 'serial', 'unsigned' => TRUE, 'not null' => TRUE],
+        'uid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+        'nid' => ['type' => 'int', 'unsigned' => TRUE, 'not null' => TRUE],
+        'created' => ['type' => 'int', 'not null' => TRUE, 'default' => 0],
+      ],
+      'primary key' => ['id'],
+      'unique keys' => ['uid_nid' => ['uid', 'nid']],
+      'indexes' => ['nid' => ['nid'], 'uid' => ['uid']],
+    ];
+  }
+
+  return $schema;
+}
+
+/**
+ * Implements hook_install().
+ */
+function instagram_install() {
+  _instagram_create_content_type();
+  _instagram_create_fields();
+  _instagram_enable_comments();
+  _instagram_seed_posts();
+  _instagram_create_highlight_type();
+  _instagram_create_highlight_fields();
+  _instagram_seed_highlight();
+  _instagram_create_user_fields();
+}
+
+/**
+ * Create the instagram_follow table (for sites installed before follow support).
+ */
+function instagram_update_9001() {
+  $schema = instagram_schema();
+  $db = \Drupal::database()->schema();
+  if (!$db->tableExists('instagram_follow')) {
+    $db->createTable('instagram_follow', $schema['instagram_follow']);
+  }
+}
+
+/**
+ * Add the highlight content type, fields and a sample highlight.
+ */
+function instagram_update_9002() {
+  _instagram_create_highlight_type();
+  _instagram_create_highlight_fields();
+  _instagram_seed_highlight();
+}
+
+/**
+ * Add profile fields (avatar, bio, website, display name) to users.
+ */
+function instagram_update_9003() {
+  _instagram_create_user_fields();
+}
+
+/**
+ * Create like / save tables and seed some likes from the field_likes counters.
+ */
+function instagram_update_9004() {
+  $schema = instagram_schema();
+  $db = \Drupal::database()->schema();
+  foreach (['instagram_like', 'instagram_save'] as $table) {
+    if (!$db->tableExists($table)) {
+      $db->createTable($table, $schema[$table]);
+    }
+  }
+
+  // Seed likes so counts are not all zero: every active user likes each post,
+  // up to the post's existing field_likes value (capped by user count).
+  $database = \Drupal::database();
+  $uids = array_map('intval', $database->select('users_field_data', 'u')
+    ->fields('u', ['uid'])
+    ->condition('uid', 0, '>')
+    ->condition('status', 1)
+    ->execute()
+    ->fetchCol());
+  if (!$uids) {
+    return;
+  }
+
+  $now = \Drupal::time()->getRequestTime();
+  $nids = \Drupal::entityTypeManager()->getStorage('node')->getQuery()
+    ->condition('type', 'instagram_post')
+    ->accessCheck(FALSE)
+    ->execute();
+  foreach ($nids as $nid) {
+    foreach ($uids as $i => $uid) {
+      // Skip if already present (idempotent).
+      $exists = $database->select('instagram_like', 'l')
+        ->condition('uid', $uid)
+        ->condition('nid', $nid)
+        ->countQuery()->execute()->fetchField();
+      if (!$exists) {
+        $database->insert('instagram_like')
+          ->fields(['uid' => $uid, 'nid' => $nid, 'created' => $now - $i])
+          ->execute();
+      }
+    }
+  }
+}
+
+/**
+ * Implements hook_uninstall().
+ *
+ * Remove the content type, its fields and all instagram posts.
+ */
+function instagram_uninstall() {
+  // Delete nodes first.
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+  $ids = $storage->getQuery()
+    ->condition('type', ['instagram_post', 'instagram_highlight'], 'IN')
+    ->accessCheck(FALSE)
+    ->execute();
+  if ($ids) {
+    $storage->delete($storage->loadMultiple($ids));
+  }
+
+  $fields = [
+    'instagram_post' => ['field_image', 'field_caption', 'field_likes', 'comment'],
+    'instagram_highlight' => ['field_cover', 'field_posts'],
+  ];
+  foreach ($fields as $bundle => $names) {
+    foreach ($names as $field_name) {
+      if ($field = FieldConfig::loadByName('node', $bundle, $field_name)) {
+        $field->delete();
+      }
+    }
+  }
+  foreach (['field_image', 'field_caption', 'field_likes', 'field_cover', 'field_posts'] as $field_name) {
+    if ($storage_def = FieldStorageConfig::loadByName('node', $field_name)) {
+      $storage_def->delete();
+    }
+  }
+
+  // User profile fields.
+  foreach (['field_avatar', 'field_bio', 'field_website', 'field_display_name'] as $field_name) {
+    if ($field = FieldConfig::loadByName('user', 'user', $field_name)) {
+      $field->delete();
+    }
+    if ($storage_def = FieldStorageConfig::loadByName('user', $field_name)) {
+      $storage_def->delete();
+    }
+  }
+
+  foreach (['instagram_post', 'instagram_highlight'] as $bundle) {
+    if ($type = NodeType::load($bundle)) {
+      $type->delete();
+    }
+  }
+}
+
+/**
+ * Create the instagram_post content type.
+ */
+function _instagram_create_content_type() {
+  if (NodeType::load('instagram_post')) {
+    return;
+  }
+  NodeType::create([
+    'type' => 'instagram_post',
+    'name' => 'Instagram投稿',
+    'description' => 'Instagram風の写真投稿。',
+    'new_revision' => TRUE,
+    'display_submitted' => FALSE,
+  ])->save();
+}
+
+/**
+ * Create image, caption and likes fields on the content type.
+ */
+function _instagram_create_fields() {
+  $fields = [
+    'field_image' => [
+      'type' => 'image',
+      'label' => '写真',
+      'required' => TRUE,
+      'settings' => [],
+    ],
+    'field_caption' => [
+      'type' => 'string_long',
+      'label' => 'キャプション',
+      'required' => FALSE,
+      'settings' => [],
+    ],
+    'field_likes' => [
+      'type' => 'integer',
+      'label' => 'いいね数',
+      'required' => FALSE,
+      'settings' => ['min' => 0],
+    ],
+  ];
+
+  foreach ($fields as $name => $info) {
+    if (!FieldStorageConfig::loadByName('node', $name)) {
+      FieldStorageConfig::create([
+        'field_name' => $name,
+        'entity_type' => 'node',
+        'type' => $info['type'],
+      ])->save();
+    }
+    if (!FieldConfig::loadByName('node', 'instagram_post', $name)) {
+      FieldConfig::create([
+        'field_name' => $name,
+        'entity_type' => 'node',
+        'bundle' => 'instagram_post',
+        'label' => $info['label'],
+        'required' => $info['required'],
+        'settings' => $info['settings'],
+      ])->save();
+    }
+  }
+
+  // Configure form + view displays so editors can upload an image.
+  $form_display = \Drupal::service('entity_display.repository')
+    ->getFormDisplay('node', 'instagram_post', 'default');
+  $form_display
+    ->setComponent('field_image', [
+      'type' => 'image_image',
+      'weight' => 0,
+    ])
+    ->setComponent('field_caption', [
+      'type' => 'string_textarea',
+      'weight' => 1,
+      'settings' => ['rows' => 3],
+    ]);
+  // Likes are managed automatically; hide from the editor form.
+  $form_display->removeComponent('field_likes');
+  $form_display->save();
+
+  $view_display = \Drupal::service('entity_display.repository')
+    ->getViewDisplay('node', 'instagram_post', 'default');
+  $view_display
+    ->setComponent('field_image', [
+      'type' => 'image',
+      'weight' => 0,
+      'label' => 'hidden',
+      'settings' => ['image_style' => 'large'],
+    ])
+    ->setComponent('field_caption', [
+      'type' => 'basic_string',
+      'weight' => 1,
+      'label' => 'hidden',
+    ]);
+  $view_display->removeComponent('field_likes');
+  $view_display->save();
+}
+
+/**
+ * Attach a comment field to the content type.
+ */
+function _instagram_enable_comments() {
+  // The standard profile ships a "comment" comment type; create it if missing.
+  if (!CommentType::load('comment')) {
+    CommentType::create([
+      'id' => 'comment',
+      'label' => 'コメント',
+      'target_entity_type_id' => 'node',
+    ])->save();
+  }
+
+  if (!FieldStorageConfig::loadByName('node', 'comment')) {
+    FieldStorageConfig::create([
+      'field_name' => 'comment',
+      'entity_type' => 'node',
+      'type' => 'comment',
+      'settings' => ['comment_type' => 'comment'],
+    ])->save();
+  }
+
+  if (!FieldConfig::loadByName('node', 'instagram_post', 'comment')) {
+    FieldConfig::create([
+      'field_name' => 'comment',
+      'entity_type' => 'node',
+      'bundle' => 'instagram_post',
+      'label' => 'コメント',
+      'default_value' => [
+        [
+          'status' => 2,
+          'cid' => 0,
+          'last_comment_timestamp' => 0,
+          'last_comment_name' => '',
+          'last_comment_uid' => 0,
+          'comment_count' => 0,
+        ],
+      ],
+    ])->save();
+  }
+
+  $form_display = \Drupal::service('entity_display.repository')
+    ->getFormDisplay('node', 'instagram_post', 'default');
+  $form_display->setComponent('comment', ['type' => 'comment_default', 'weight' => 2])->save();
+
+  $view_display = \Drupal::service('entity_display.repository')
+    ->getViewDisplay('node', 'instagram_post', 'default');
+  $view_display->setComponent('comment', ['type' => 'comment_default', 'weight' => 2, 'label' => 'hidden'])->save();
+}
+
+/**
+ * Seed sample posts with GD-generated gradient images.
+ */
+function _instagram_seed_posts() {
+  $samples = [
+    ['caption' => '今日のおやつ🍰 #cafe #sweets', 'colors' => [[255, 138, 101], [255, 202, 40]]],
+    ['caption' => '海きれいだった🌊 #travel #ocean', 'colors' => [[38, 198, 218], [3, 155, 229]]],
+    ['caption' => '部屋の観葉植物が育ってきた🌿 #green #room', 'colors' => [[102, 187, 106], [46, 125, 50]]],
+    ['caption' => '夜景スポット発見✨ #night #tokyo', 'colors' => [[94, 53, 177], [233, 30, 99]]],
+  ];
+
+  $file_system = \Drupal::service('file_system');
+  $dir = 'public://instagram';
+  $file_system->prepareDirectory($dir, \Drupal\Core\File\FileSystemInterface::CREATE_DIRECTORY);
+
+  foreach ($samples as $i => $sample) {
+    $uri = $dir . '/sample-' . ($i + 1) . '.jpg';
+    $real = $file_system->realpath($uri);
+    _instagram_make_gradient($real, $sample['colors'][0], $sample['colors'][1]);
+
+    $file = File::create(['uri' => $uri, 'status' => 1]);
+    $file->save();
+
+    Node::create([
+      'type' => 'instagram_post',
+      'title' => '投稿 ' . ($i + 1),
+      'status' => 1,
+      'uid' => 1,
+      'field_image' => [
+        'target_id' => $file->id(),
+        'alt' => $sample['caption'],
+      ],
+      'field_caption' => $sample['caption'],
+      'field_likes' => rand(3, 120),
+      'comment' => ['status' => 2],
+    ])->save();
+  }
+}
+
+/**
+ * Create the instagram_highlight content type.
+ */
+function _instagram_create_highlight_type() {
+  if (NodeType::load('instagram_highlight')) {
+    return;
+  }
+  NodeType::create([
+    'type' => 'instagram_highlight',
+    'name' => 'ハイライト',
+    'description' => 'プロフィールに表示する投稿コレクション（ストーリーズハイライト風）。',
+    'new_revision' => TRUE,
+    'display_submitted' => FALSE,
+  ])->save();
+}
+
+/**
+ * Create cover image and post-reference fields for highlights.
+ */
+function _instagram_create_highlight_fields() {
+  // Cover image (single).
+  if (!FieldStorageConfig::loadByName('node', 'field_cover')) {
+    FieldStorageConfig::create([
+      'field_name' => 'field_cover',
+      'entity_type' => 'node',
+      'type' => 'image',
+    ])->save();
+  }
+  if (!FieldConfig::loadByName('node', 'instagram_highlight', 'field_cover')) {
+    FieldConfig::create([
+      'field_name' => 'field_cover',
+      'entity_type' => 'node',
+      'bundle' => 'instagram_highlight',
+      'label' => 'カバー画像',
+      'required' => FALSE,
+    ])->save();
+  }
+
+  // Referenced posts (multi-value entity reference to instagram_post).
+  if (!FieldStorageConfig::loadByName('node', 'field_posts')) {
+    FieldStorageConfig::create([
+      'field_name' => 'field_posts',
+      'entity_type' => 'node',
+      'type' => 'entity_reference',
+      'cardinality' => -1,
+      'settings' => ['target_type' => 'node'],
+    ])->save();
+  }
+  if (!FieldConfig::loadByName('node', 'instagram_highlight', 'field_posts')) {
+    FieldConfig::create([
+      'field_name' => 'field_posts',
+      'entity_type' => 'node',
+      'bundle' => 'instagram_highlight',
+      'label' => '含める投稿',
+      'required' => TRUE,
+      'settings' => [
+        'handler' => 'default:node',
+        'handler_settings' => [
+          'target_bundles' => ['instagram_post' => 'instagram_post'],
+          'sort' => ['field' => 'created', 'direction' => 'DESC'],
+        ],
+      ],
+    ])->save();
+  }
+
+  $form_display = \Drupal::service('entity_display.repository')
+    ->getFormDisplay('node', 'instagram_highlight', 'default');
+  $form_display
+    ->setComponent('field_cover', ['type' => 'image_image', 'weight' => 0])
+    ->setComponent('field_posts', [
+      'type' => 'entity_reference_autocomplete',
+      'weight' => 1,
+      'settings' => ['match_operator' => 'CONTAINS', 'size' => 60],
+    ])
+    ->save();
+
+  $view_display = \Drupal::service('entity_display.repository')
+    ->getViewDisplay('node', 'instagram_highlight', 'default');
+  $view_display->removeComponent('field_cover');
+  $view_display->removeComponent('field_posts');
+  $view_display->save();
+}
+
+/**
+ * Seed a sample highlight for the admin user.
+ */
+function _instagram_seed_highlight() {
+  $storage = \Drupal::entityTypeManager()->getStorage('node');
+  // Avoid duplicates on re-run.
+  $existing = $storage->getQuery()
+    ->condition('type', 'instagram_highlight')
+    ->accessCheck(FALSE)
+    ->range(0, 1)
+    ->execute();
+  if ($existing) {
+    return;
+  }
+
+  // Use admin's own posts.
+  $post_ids = $storage->getQuery()
+    ->condition('type', 'instagram_post')
+    ->condition('uid', 1)
+    ->sort('created', 'ASC')
+    ->accessCheck(FALSE)
+    ->execute();
+  $post_ids = array_values($post_ids);
+  if (empty($post_ids)) {
+    return;
+  }
+
+  // Cover = first post's image file.
+  $cover_target = NULL;
+  $first = Node::load($post_ids[0]);
+  if ($first && !$first->get('field_image')->isEmpty()) {
+    $cover_target = $first->get('field_image')->target_id;
+  }
+
+  $highlight = Node::create([
+    'type' => 'instagram_highlight',
+    'title' => 'お気に入り',
+    'status' => 1,
+    'uid' => 1,
+    'field_posts' => array_map(fn($id) => ['target_id' => $id], $post_ids),
+  ]);
+  if ($cover_target) {
+    $highlight->set('field_cover', ['target_id' => $cover_target, 'alt' => 'お気に入り']);
+  }
+  $highlight->save();
+}
+
+/**
+ * Add Instagram profile fields to the user entity.
+ */
+function _instagram_create_user_fields() {
+  $fields = [
+    'field_avatar' => ['type' => 'image', 'label' => 'プロフィール写真'],
+    'field_bio' => ['type' => 'string_long', 'label' => '自己紹介'],
+    'field_website' => ['type' => 'string', 'label' => 'ウェブサイト'],
+    'field_display_name' => ['type' => 'string', 'label' => '表示名'],
+  ];
+
+  foreach ($fields as $name => $info) {
+    if (!FieldStorageConfig::loadByName('user', $name)) {
+      FieldStorageConfig::create([
+        'field_name' => $name,
+        'entity_type' => 'user',
+        'type' => $info['type'],
+      ])->save();
+    }
+    if (!FieldConfig::loadByName('user', 'user', $name)) {
+      FieldConfig::create([
+        'field_name' => $name,
+        'entity_type' => 'user',
+        'bundle' => 'user',
+        'label' => $info['label'],
+        'required' => FALSE,
+      ])->save();
+    }
+  }
+
+  // Make the fields editable on the native user form too.
+  $form_display = \Drupal::service('entity_display.repository')
+    ->getFormDisplay('user', 'user', 'default');
+  $form_display
+    ->setComponent('field_avatar', ['type' => 'image_image', 'weight' => 1])
+    ->setComponent('field_display_name', ['type' => 'string_textfield', 'weight' => 2])
+    ->setComponent('field_bio', ['type' => 'string_textarea', 'weight' => 3, 'settings' => ['rows' => 3]])
+    ->setComponent('field_website', ['type' => 'string_textfield', 'weight' => 4])
+    ->save();
+}
+
+/**
+ * Generate a diagonal gradient JPEG using GD.
+ */
+function _instagram_make_gradient($path, array $from, array $to) {
+  $w = 800;
+  $h = 800;
+  $img = imagecreatetruecolor($w, $h);
+  for ($y = 0; $y < $h; $y++) {
+    for ($x = 0; $x < $w; $x++) {
+      $t = (($x / $w) + ($y / $h)) / 2;
+      $r = (int) ($from[0] + ($to[0] - $from[0]) * $t);
+      $g = (int) ($from[1] + ($to[1] - $from[1]) * $t);
+      $b = (int) ($from[2] + ($to[2] - $from[2]) * $t);
+      $color = imagecolorallocate($img, $r, $g, $b);
+      imagesetpixel($img, $x, $y, $color);
+    }
+  }
+  imagejpeg($img, $path, 90);
+  imagedestroy($img);
+}

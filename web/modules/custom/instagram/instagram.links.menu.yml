@@ -1,0 +1,6 @@
+instagram.feed:
+  title: 'Instagram'
+  description: '写真投稿フィード'
+  route_name: instagram.feed
+  menu_name: main
+  weight: 0

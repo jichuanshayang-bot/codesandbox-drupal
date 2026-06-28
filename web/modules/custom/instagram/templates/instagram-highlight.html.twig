@@ -1,0 +1,43 @@
+{#
+/**
+ * @file
+ * Instagram highlight (story-style) viewer.
+ *
+ * Available variables:
+ * - title: highlight title.
+ * - slides: list of { image_url, alt, caption, author, url }.
+ * - back_url: URL to return to.
+ */
+#}
+<div class="ig-story" data-ig-story>
+  <a class="ig-story__close" href="{{ back_url }}" aria-label="閉じる">×</a>
+
+  <div class="ig-story__bars">
+    {% for slide in slides %}
+      <span class="ig-story__bar"><i></i></span>
+    {% endfor %}
+  </div>
+
+  <div class="ig-story__title">{{ title }}</div>
+
+  <div class="ig-story__stage">
+    {% if slides is empty %}
+      <p class="ig-story__empty">このハイライトには投稿がありません。</p>
+    {% endif %}
+    {% for slide in slides %}
+      <figure class="ig-story__slide {{ loop.first ? 'is-active' }}" data-index="{{ loop.index0 }}">
+        {% if slide.image_url %}
+          <img src="{{ slide.image_url }}" alt="{{ slide.alt }}">
+        {% endif %}
+        {% if slide.caption %}
+          <figcaption class="ig-story__caption">
+            <strong>{{ slide.author }}</strong> {{ slide.caption }}
+          </figcaption>
+        {% endif %}
+      </figure>
+    {% endfor %}
+
+    <button type="button" class="ig-story__nav ig-story__nav--prev" data-prev aria-label="前へ"></button>
+    <button type="button" class="ig-story__nav ig-story__nav--next" data-next aria-label="次へ"></button>
+  </div>
+</div>

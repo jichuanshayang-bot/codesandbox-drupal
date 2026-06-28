@@ -39,4 +39,5 @@ docker compose exec drupal /opt/drupal/vendor/bin/drush site:install standard \
   --account-pass=admin \
   --yes
 
+
 echo "End: install standard site"

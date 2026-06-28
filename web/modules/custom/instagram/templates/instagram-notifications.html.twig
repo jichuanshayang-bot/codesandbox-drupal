@@ -1,0 +1,36 @@
+{#
+/**
+ * @file
+ * Notifications page: likes, comments and new followers.
+ */
+#}
+<div class="ig-app">
+  <header class="ig-header">
+    <a class="ig-back" href="{{ back_url }}">←</a>
+    <h1 class="ig-list-title">お知らせ</h1>
+    <span></span>
+  </header>
+
+  <ul class="ig-notes">
+    {% if items is empty %}
+      <li class="ig-empty">新しいお知らせはありません。</li>
+    {% endif %}
+
+    {% for item in items %}
+      <li class="ig-note">
+        <a class="ig-note__avatar-link" href="{{ item.actor_url }}">
+          <span class="ig-avatar{{ item.avatar_url ? ' ig-avatar--img' }}">
+            {% if item.avatar_url %}<img src="{{ item.avatar_url }}" alt="{{ item.actor }}">{% else %}{{ item.initial }}{% endif %}
+          </span>
+        </a>
+        <a class="ig-note__body" href="{{ item.target_url }}">
+          <span class="ig-note__icon">{{ item.icon }}</span>
+          <span class="ig-note__text"><strong>{{ item.actor }}</strong>{{ item.message }}</span>
+          <span class="ig-note__time">{{ item.time }}</span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+
+  {% include '@instagram/instagram-nav.html.twig' with {'nav': nav} only %}
+</div>

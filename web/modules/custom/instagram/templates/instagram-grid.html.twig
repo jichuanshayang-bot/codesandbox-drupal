@@ -1,0 +1,37 @@
+{#
+/**
+ * @file
+ * Generic post-grid page (explore / saved / hashtag).
+ *
+ * Available variables:
+ * - title: page heading.
+ * - posts: list of post data.
+ * - empty_message: shown when no posts.
+ * - back_url: link back.
+ * - nav: bottom navigation data.
+ */
+#}
+<div class="ig-app">
+  <header class="ig-header">
+    <a class="ig-back" href="{{ back_url }}">←</a>
+    <h1 class="ig-list-title">{{ title }}</h1>
+    <span></span>
+  </header>
+
+  {% if posts is empty %}
+    <p class="ig-empty">{{ empty_message }}</p>
+  {% else %}
+    <div class="ig-grid">
+      {% for post in posts %}
+        <a class="ig-grid__item" href="{{ post.url }}">
+          {% if post.image_url %}
+            <img src="{{ post.image_url }}" alt="{{ post.alt }}" loading="lazy">
+          {% endif %}
+          <span class="ig-grid__likes">♥ {{ post.likes }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% include '@instagram/instagram-nav.html.twig' with {'nav': nav} only %}
+</div>

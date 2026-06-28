@@ -1,0 +1,7 @@
+services:
+  instagram.follow:
+    class: Drupal\instagram\FollowManager
+    arguments: ['@database', '@datetime.time']
+  instagram.engagement:
+    class: Drupal\instagram\EngagementManager
+    arguments: ['@database', '@datetime.time']

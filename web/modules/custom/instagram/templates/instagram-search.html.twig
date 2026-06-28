@@ -1,0 +1,72 @@
+{#
+/**
+ * @file
+ * Instagram search page.
+ *
+ * Available variables:
+ * - q: the current query string.
+ * - users: matching user rows.
+ * - posts: matching post data.
+ * - action_url: search form action.
+ * - feed_url: link back to the feed.
+ */
+#}
+<div class="ig-app">
+  <header class="ig-header">
+    <a class="ig-back" href="{{ feed_url }}">←</a>
+    <h1 class="ig-logo">Instagram</h1>
+    <span></span>
+  </header>
+
+  <form class="ig-search" method="get" action="{{ action_url }}" role="search">
+    <span class="ig-search__icon">🔍</span>
+    <input type="search" name="q" value="{{ q }}" placeholder="ユーザー・キャプション・#タグを検索" autofocus>
+  </form>
+
+  {% if q is empty %}
+    <p class="ig-empty">名前やキャプション、#ハッシュタグで検索できます。</p>
+  {% else %}
+    {% if users is empty and posts is empty %}
+      <p class="ig-empty">「{{ q }}」に一致する結果はありませんでした。</p>
+    {% endif %}
+
+    {% if users is not empty %}
+      <h2 class="ig-section-title">ユーザー</h2>
+      <ul class="ig-userlist">
+        {% for row in users %}
+          <li class="ig-userrow">
+            <a class="ig-userrow__main" href="{{ row.profile_url }}">
+              <span class="ig-avatar{{ row.avatar_url ? ' ig-avatar--img' }}">
+                {% if row.avatar_url %}<img src="{{ row.avatar_url }}" alt="{{ row.name }}">{% else %}{{ row.initial }}{% endif %}
+              </span>
+              <span class="ig-userrow__name">{{ row.name }}</span>
+            </a>
+            {% if row.can_follow %}
+              <button type="button"
+                      class="ig-follow {{ row.is_following ? 'is-following' }}"
+                      data-follow-url="{{ row.follow_url }}">
+                {{ row.is_following ? 'フォロー中' : 'フォローする' }}
+              </button>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
+    {% if posts is not empty %}
+      <h2 class="ig-section-title">投稿</h2>
+      <div class="ig-grid">
+        {% for post in posts %}
+          <a class="ig-grid__item" href="{{ post.url }}">
+            {% if post.image_url %}
+              <img src="{{ post.image_url }}" alt="{{ post.alt }}" loading="lazy">
+            {% endif %}
+            <span class="ig-grid__likes">♥ {{ post.likes }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endif %}
+
+  {% include '@instagram/instagram-nav.html.twig' with {'nav': nav} only %}
+</div>

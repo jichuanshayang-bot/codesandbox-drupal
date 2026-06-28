@@ -1,0 +1,11 @@
+feed:
+  version: 1.0
+  css:
+    theme:
+      css/instagram.css: {}
+  js:
+    js/instagram.js: {}
+  dependencies:
+    - core/drupal
+    - core/drupalSettings
+    - core/once

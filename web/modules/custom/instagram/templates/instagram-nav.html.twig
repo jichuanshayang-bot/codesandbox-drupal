@@ -1,0 +1,18 @@
+{#
+/**
+ * @file
+ * Bottom navigation bar. Expects a `nav` variable with URLs.
+ */
+#}
+{% if nav %}
+  <nav class="ig-bottomnav">
+    <a href="{{ nav.home }}" aria-label="ホーム">🏠</a>
+    <a href="{{ nav.search }}" aria-label="検索">🔍</a>
+    <a href="{{ nav.explore }}" aria-label="発見">🧭</a>
+    {% if nav.authenticated %}
+      <a href="{{ nav.notifications }}" aria-label="お知らせ">❤️</a>
+      <a href="{{ nav.saved }}" aria-label="保存済み">🔖</a>
+    {% endif %}
+    <a href="{{ nav.profile }}" aria-label="プロフィール">👤</a>
+  </nav>
+{% endif %}

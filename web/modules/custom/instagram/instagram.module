@@ -1,0 +1,92 @@
+<?php
+
+/**
+ * @file
+ * Hooks for the Instagram module.
+ */
+
+/**
+ * Implements hook_theme().
+ */
+function instagram_theme($existing, $type, $theme, $path) {
+  return [
+    'instagram_feed' => [
+      'variables' => [
+        'posts' => [],
+        'add_url' => '',
+        'search_url' => '',
+        'active_view' => 'all',
+        'empty_message' => '',
+        'all_url' => '',
+        'following_url' => '',
+        'nav' => [],
+      ],
+    ],
+    'instagram_grid' => [
+      'variables' => [
+        'title' => '',
+        'posts' => [],
+        'empty_message' => '',
+        'back_url' => '',
+        'nav' => [],
+      ],
+    ],
+    'instagram_notifications' => [
+      'variables' => [
+        'items' => [],
+        'back_url' => '',
+        'nav' => [],
+      ],
+    ],
+    'instagram_highlight' => [
+      'variables' => [
+        'title' => '',
+        'slides' => [],
+        'back_url' => '',
+      ],
+    ],
+    'instagram_user_list' => [
+      'variables' => [
+        'title' => '',
+        'owner_name' => '',
+        'rows' => [],
+        'empty_message' => '',
+        'back_url' => '',
+      ],
+    ],
+    'instagram_search' => [
+      'variables' => [
+        'q' => '',
+        'users' => [],
+        'posts' => [],
+        'action_url' => '',
+        'feed_url' => '',
+        'nav' => [],
+      ],
+    ],
+    'instagram_profile' => [
+      'variables' => [
+        'name' => '',
+        'initial' => '',
+        'avatar_url' => '',
+        'bio' => '',
+        'website' => '',
+        'settings_url' => '',
+        'highlights' => [],
+        'add_highlight_url' => '',
+        'posts' => [],
+        'post_count' => 0,
+        'follower_count' => 0,
+        'following_count' => 0,
+        'followers_url' => '',
+        'following_list_url' => '',
+        'nav' => [],
+        'is_self' => FALSE,
+        'can_follow' => FALSE,
+        'is_following' => FALSE,
+        'follow_url' => '',
+        'feed_url' => '',
+      ],
+    ],
+  ];
+}

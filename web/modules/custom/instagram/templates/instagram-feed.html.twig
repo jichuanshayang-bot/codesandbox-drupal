@@ -1,0 +1,80 @@
+{#
+/**
+ * @file
+ * Instagram feed template.
+ *
+ * Available variables:
+ * - posts: list of post data arrays.
+ * - add_url: URL to create a new post.
+ * - active_view: 'all' or 'following'.
+ * - empty_message: message when there are no posts.
+ * - all_url, following_url: tab URLs.
+ */
+#}
+<div class="ig-app">
+  <header class="ig-header">
+    <h1 class="ig-logo">Instagram</h1>
+    <span class="ig-header__actions">
+      <a class="ig-icon-link" href="{{ search_url }}" aria-label="検索">🔍</a>
+      <a class="ig-add" href="{{ add_url }}">＋ 新規投稿</a>
+    </span>
+  </header>
+
+  <nav class="ig-tabs">
+    <a class="ig-tab {{ active_view == 'all' ? 'is-active' }}" href="{{ all_url }}">すべて</a>
+    <a class="ig-tab {{ active_view == 'following' ? 'is-active' }}" href="{{ following_url }}">フォロー中</a>
+  </nav>
+
+  <div class="ig-feed">
+    {% if posts is empty %}
+      <p class="ig-empty">{{ empty_message }}</p>
+    {% endif %}
+
+    {% for post in posts %}
+      <article class="ig-card" data-nid="{{ post.nid }}">
+        <header class="ig-card__head">
+          <a href="{{ post.author_url }}" class="ig-avatar{{ post.avatar_url ? ' ig-avatar--img' }}">
+            {% if post.avatar_url %}<img src="{{ post.avatar_url }}" alt="{{ post.author }}">{% else %}{{ post.initial }}{% endif %}
+          </a>
+          <a href="{{ post.author_url }}" class="ig-author">{{ post.author }}</a>
+          {% if post.can_follow %}
+            <button type="button"
+                    class="ig-follow {{ post.is_following ? 'is-following' }}"
+                    data-follow-url="{{ post.follow_url }}">
+              {{ post.is_following ? 'フォロー中' : 'フォローする' }}
+            </button>
+          {% endif %}
+        </header>
+
+        {% if post.image_url %}
+          <a href="{{ post.url }}" class="ig-card__media">
+            <img src="{{ post.image_url }}" alt="{{ post.alt }}" loading="lazy">
+          </a>
+        {% endif %}
+
+        <div class="ig-card__actions">
+          <button type="button" class="ig-like {{ post.liked ? 'is-liked' }}" data-like-url="{{ post.like_url }}" aria-label="いいね">
+            <span class="ig-like__icon">{{ post.liked ? '♥' : '♡' }}</span>
+          </button>
+          <a class="ig-comment-link" href="{{ post.url }}#comment-form" aria-label="コメント">💬</a>
+          <button type="button" class="ig-save {{ post.saved ? 'is-saved' }}" data-save-url="{{ post.save_url }}" aria-label="保存">
+            <span class="ig-save__icon">🔖</span>
+          </button>
+        </div>
+
+        <div class="ig-card__body">
+          <p class="ig-likes"><a href="{{ post.likers_url }}"><span class="ig-likes__count">{{ post.likes }}</span> いいね</a></p>
+          {% if post.caption %}
+            <p class="ig-caption"><strong><a href="{{ post.author_url }}">{{ post.author }}</a></strong> {{ post.caption_html }}</p>
+          {% endif %}
+          {% if post.comment_count > 0 %}
+            <a class="ig-comments" href="{{ post.url }}">コメント{{ post.comment_count }}件をすべて見る</a>
+          {% endif %}
+          <p class="ig-time">{{ post.created }}</p>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+
+  {% include '@instagram/instagram-nav.html.twig' with {'nav': nav} only %}
+</div>

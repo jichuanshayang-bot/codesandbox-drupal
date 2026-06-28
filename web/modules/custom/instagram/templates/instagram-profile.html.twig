@@ -1,0 +1,92 @@
+{#
+/**
+ * @file
+ * Instagram profile template.
+ *
+ * Available variables:
+ * - name, initial: display name and avatar letter.
+ * - posts: the user's posts.
+ * - post_count, follower_count, following_count: stats.
+ * - is_self, can_follow, is_following: follow state.
+ * - follow_url, feed_url: action URLs.
+ */
+#}
+<div class="ig-app ig-app--profile">
+  <header class="ig-header">
+    <a class="ig-back" href="{{ feed_url }}">← フィード</a>
+    <h1 class="ig-logo">Instagram</h1>
+    <span></span>
+  </header>
+
+  <section class="ig-profile">
+    <div class="ig-profile__avatar">
+      {% if avatar_url %}
+        <img src="{{ avatar_url }}" alt="{{ name }}">
+      {% else %}
+        {{ initial }}
+      {% endif %}
+    </div>
+    <div class="ig-profile__info">
+      <div class="ig-profile__top">
+        <span class="ig-profile__name">{{ name }}</span>
+        {% if is_self %}
+          <a class="ig-edit-btn" href="{{ settings_url }}">プロフィールを編集</a>
+        {% elseif can_follow %}
+          <button type="button"
+                  class="ig-follow {{ is_following ? 'is-following' }}"
+                  data-follow-url="{{ follow_url }}"
+                  data-follower-target="profile">
+            {{ is_following ? 'フォロー中' : 'フォローする' }}
+          </button>
+        {% endif %}
+      </div>
+      <ul class="ig-stats">
+        <li><strong>{{ post_count }}</strong> 投稿</li>
+        <li><a href="{{ followers_url }}"><strong class="ig-follower-count">{{ follower_count }}</strong> フォロワー</a></li>
+        <li><a href="{{ following_list_url }}"><strong>{{ following_count }}</strong> フォロー中</a></li>
+      </ul>
+      {% if bio %}
+        <p class="ig-profile__bio">{{ bio|nl2br }}</p>
+      {% endif %}
+      {% if website %}
+        <p class="ig-profile__website"><a href="{{ website }}" target="_blank" rel="noopener nofollow">{{ website }}</a></p>
+      {% endif %}
+    </div>
+  </section>
+
+  {% if highlights is not empty or is_self %}
+    <div class="ig-highlights">
+      {% for h in highlights %}
+        <a class="ig-highlight" href="{{ h.url }}">
+          <span class="ig-highlight__ring">
+            {% if h.cover_url %}<img src="{{ h.cover_url }}" alt="{{ h.title }}">{% endif %}
+          </span>
+          <span class="ig-highlight__title">{{ h.title }}</span>
+        </a>
+      {% endfor %}
+      {% if is_self %}
+        <a class="ig-highlight ig-highlight--new" href="{{ add_highlight_url }}">
+          <span class="ig-highlight__ring ig-highlight__ring--new">＋</span>
+          <span class="ig-highlight__title">新規</span>
+        </a>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  {% if posts is empty %}
+    <p class="ig-empty">まだ投稿がありません。</p>
+  {% else %}
+    <div class="ig-grid">
+      {% for post in posts %}
+        <a class="ig-grid__item" href="{{ post.url }}">
+          {% if post.image_url %}
+            <img src="{{ post.image_url }}" alt="{{ post.alt }}" loading="lazy">
+          {% endif %}
+          <span class="ig-grid__likes">♥ {{ post.likes }}</span>
+        </a>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% include '@instagram/instagram-nav.html.twig' with {'nav': nav} only %}
+</div>

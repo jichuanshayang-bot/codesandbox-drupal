@@ -1,0 +1,153 @@
+instagram.feed:
+  path: '/instagram'
+  defaults:
+    _controller: '\Drupal\instagram\Controller\InstagramController::feed'
+    _title: 'Instagram'
+  requirements:
+    _permission: 'access content'
+
+instagram.explore:
+  path: '/instagram/explore'
+  defaults:
+    _controller: '\Drupal\instagram\Controller\InstagramController::explore'
+    _title: '発見'
+  requirements:
+    _permission: 'access content'
+
+instagram.saved:
+  path: '/instagram/saved'
+  defaults:
+    _controller: '\Drupal\instagram\Controller\InstagramController::saved'
+    _title: '保存済み'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+
+instagram.notifications:
+  path: '/instagram/notifications'
+  defaults:
+    _controller: '\Drupal\instagram\Controller\InstagramController::notifications'
+    _title: 'お知らせ'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+
+instagram.tag:
+  path: '/instagram/tag/{tag}'
+  defaults:
+    _controller: '\Drupal\instagram\Controller\InstagramController::tag'
+    _title_callback: '\Drupal\instagram\Controller\InstagramController::tagTitle'
+  requirements:
+    _permission: 'access content'
+
+instagram.likers:
+  path: '/instagram/post/{node}/likes'
+  defaults:
+    _controller: '\Drupal\instagram\Controller\InstagramController::likers'
+    _title: 'いいね'
+  options:
+    parameters:
+      node:
+        type: 'entity:node'
+  requirements:
+    _permission: 'access content'
+
+instagram.save_toggle:
+  path: '/instagram/save/{node}'
+  defaults:
+    _controller: '\Drupal\instagram\Controller\InstagramController::saveToggle'
+  options:
+    parameters:
+      node:
+        type: 'entity:node'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+  methods: [POST]
+
+instagram.search:
+  path: '/instagram/search'
+  defaults:
+    _controller: '\Drupal\instagram\Controller\InstagramController::search'
+    _title: '検索'
+  requirements:
+    _permission: 'access content'
+
+instagram.like:
+  path: '/instagram/like/{node}'
+  defaults:
+    _controller: '\Drupal\instagram\Controller\InstagramController::like'
+  options:
+    parameters:
+      node:
+        type: 'entity:node'
+  requirements:
+    _permission: 'access content'
+  methods: [POST]
+
+instagram.follow_toggle:
+  path: '/instagram/follow/{user}'
+  defaults:
+    _controller: '\Drupal\instagram\Controller\InstagramController::followToggle'
+  options:
+    parameters:
+      user:
+        type: 'entity:user'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+  methods: [POST]
+
+instagram.settings:
+  path: '/instagram/settings'
+  defaults:
+    _form: '\Drupal\instagram\Form\ProfileSettingsForm'
+    _title: 'プロフィールを編集'
+  requirements:
+    _user_is_logged_in: 'TRUE'
+
+instagram.highlight:
+  path: '/instagram/highlight/{node}'
+  defaults:
+    _controller: '\Drupal\instagram\Controller\InstagramController::highlight'
+    _title_callback: '\Drupal\instagram\Controller\InstagramController::highlightTitle'
+  options:
+    parameters:
+      node:
+        type: 'entity:node'
+  requirements:
+    _permission: 'access content'
+
+instagram.followers:
+  path: '/instagram/user/{user}/followers'
+  defaults:
+    _controller: '\Drupal\instagram\Controller\InstagramController::followList'
+    _title_callback: '\Drupal\instagram\Controller\InstagramController::followListTitle'
+    mode: 'followers'
+  options:
+    parameters:
+      user:
+        type: 'entity:user'
+  requirements:
+    _permission: 'access content'
+
+instagram.following:
+  path: '/instagram/user/{user}/following'
+  defaults:
+    _controller: '\Drupal\instagram\Controller\InstagramController::followList'
+    _title_callback: '\Drupal\instagram\Controller\InstagramController::followListTitle'
+    mode: 'following'
+  options:
+    parameters:
+      user:
+        type: 'entity:user'
+  requirements:
+    _permission: 'access content'
+
+instagram.profile:
+  path: '/instagram/user/{user}'
+  defaults:
+    _controller: '\Drupal\instagram\Controller\InstagramController::profile'
+    _title_callback: '\Drupal\instagram\Controller\InstagramController::profileTitle'
+  options:
+    parameters:
+      user:
+        type: 'entity:user'
+  requirements:
+    _permission: 'access content'

@@ -1,0 +1,46 @@
+{#
+/**
+ * @file
+ * Instagram follower / following list.
+ *
+ * Available variables:
+ * - title: 'フォロワー' or 'フォロー中'.
+ * - owner_name: the profile owner's name.
+ * - rows: list of user rows.
+ * - empty_message: shown when there are no users.
+ * - back_url: URL back to the profile.
+ */
+#}
+<div class="ig-app">
+  <header class="ig-header">
+    <a class="ig-back" href="{{ back_url }}">←</a>
+    <h1 class="ig-list-title">{{ title }}</h1>
+    <span></span>
+  </header>
+
+  <p class="ig-list-owner">{{ owner_name }}</p>
+
+  <ul class="ig-userlist">
+    {% if rows is empty %}
+      <li class="ig-empty">{{ empty_message }}</li>
+    {% endif %}
+
+    {% for row in rows %}
+      <li class="ig-userrow">
+        <a class="ig-userrow__main" href="{{ row.profile_url }}">
+          <span class="ig-avatar{{ row.avatar_url ? ' ig-avatar--img' }}">
+            {% if row.avatar_url %}<img src="{{ row.avatar_url }}" alt="{{ row.name }}">{% else %}{{ row.initial }}{% endif %}
+          </span>
+          <span class="ig-userrow__name">{{ row.name }}</span>
+        </a>
+        {% if row.can_follow %}
+          <button type="button"
+                  class="ig-follow {{ row.is_following ? 'is-following' }}"
+                  data-follow-url="{{ row.follow_url }}">
+            {{ row.is_following ? 'フォロー中' : 'フォローする' }}
+          </button>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+</div>

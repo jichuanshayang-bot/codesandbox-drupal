@@ -1,0 +1,10 @@
+name: Instagram
+type: module
+description: 'Instagram 風の写真投稿フィード（投稿・画像・キャプション・いいね・コメント）。'
+package: Custom
+core_version_requirement: ^11
+dependencies:
+  - drupal:node
+  - drupal:image
+  - drupal:comment
+  - drupal:text
