@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<!-- ▼▼ グループ名・キャッチコピーはここ ▼▼ -->
+<title>ステラ☆メイツ｜文化祭ステージ</title>
+<meta name="description" content="文化祭ステージに登場するアイドルユニット「ステラ☆メイツ」公式ページ。メンバー紹介・ライブ日程・セットリスト・ギャラリー。" />
+<!-- ▲▲ ここまで ▲▲ -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&family=Pacifico&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --pink:#ff5ea3; --purple:#8a5cff; --blue:#38bdf8; --gold:#ffd76b;
+  --ink:#2a1a3a; --bg:#fff5fb;
+  --font:"M PLUS Rounded 1c","Hiragino Kaku Gothic ProN",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font); color:var(--ink); background:var(--bg);
+  line-height:1.8; overflow-x:hidden;
+}
+img{max-width:100%;display:block}
+a{color:inherit}
+
+/* ===== 背景の光の演出 ===== */
+.aurora{position:fixed;inset:0;z-index:-2;background:
+  radial-gradient(60% 50% at 15% 10%,rgba(255,94,163,.35),transparent 60%),
+  radial-gradient(55% 45% at 85% 15%,rgba(138,92,255,.32),transparent 60%),
+  radial-gradient(60% 60% at 50% 100%,rgba(56,189,248,.30),transparent 60%),
+  var(--bg);
+  animation:hue 16s linear infinite;}
+@keyframes hue{0%{filter:hue-rotate(0)}100%{filter:hue-rotate(30deg)}}
+.stars{position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(2px 2px at 20% 30%,#fff,transparent),
+    radial-gradient(2px 2px at 70% 60%,#fff,transparent),
+    radial-gradient(1.5px 1.5px at 40% 80%,#fff,transparent),
+    radial-gradient(1.5px 1.5px at 90% 40%,#fff,transparent),
+    radial-gradient(2px 2px at 55% 20%,#fff,transparent);
+  opacity:.5;animation:twinkle 4s ease-in-out infinite alternate;}
+@keyframes twinkle{from{opacity:.25}to{opacity:.7}}
+
+/* ===== ナビ ===== */
+nav{position:sticky;top:0;z-index:50;display:flex;gap:4px;justify-content:center;
+  flex-wrap:wrap;padding:10px;background:rgba(255,255,255,.72);
+  backdrop-filter:blur(10px);border-bottom:2px solid rgba(255,94,163,.25);}
+nav a{text-decoration:none;font-weight:700;font-size:.9rem;padding:7px 14px;
+  border-radius:999px;transition:.2s;white-space:nowrap}
+nav a:hover{background:linear-gradient(90deg,var(--pink),var(--purple));color:#fff}
+
+/* ===== ヒーロー ===== */
+header.hero{min-height:92vh;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;text-align:center;padding:40px 20px;position:relative}
+.hero .tag{font-weight:700;letter-spacing:.3em;color:var(--purple);
+  background:#fff;padding:6px 18px;border-radius:999px;box-shadow:0 6px 20px rgba(138,92,255,.25)}
+.hero h1{font-family:"Pacifico",var(--font);font-size:clamp(2.8rem,10vw,6rem);
+  line-height:1.1;margin:18px 0 6px;
+  background:linear-gradient(90deg,var(--pink),var(--purple),var(--blue));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 6px 14px rgba(138,92,255,.35));animation:float 4s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.hero .catch{font-size:clamp(1rem,4vw,1.5rem);font-weight:700;margin-bottom:26px}
+.hero .when{display:inline-flex;flex-wrap:wrap;gap:8px 18px;justify-content:center;
+  font-weight:700;background:rgba(255,255,255,.85);padding:14px 22px;border-radius:20px;
+  box-shadow:0 10px 30px rgba(255,94,163,.2)}
+.hero .when b{color:var(--pink)}
+.btn{display:inline-block;margin-top:28px;text-decoration:none;font-weight:800;
+  color:#fff;padding:14px 34px;border-radius:999px;
+  background:linear-gradient(90deg,var(--pink),var(--purple));
+  box-shadow:0 12px 28px rgba(138,92,255,.4);transition:.2s}
+.btn:hover{transform:translateY(-3px) scale(1.03)}
+.scrolldown{margin-top:34px;font-size:1.6rem;animation:bob 1.6s infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+
+/* ===== 共通セクション ===== */
+section{max-width:1000px;margin:0 auto;padding:70px 20px}
+.sec-title{text-align:center;font-size:clamp(1.8rem,6vw,2.6rem);font-weight:800;
+  margin-bottom:8px}
+.sec-title .en{display:block;font-family:"Pacifico",var(--font);font-size:1rem;
+  color:var(--purple);letter-spacing:.15em}
+.sec-sub{text-align:center;color:#8a6d8a;margin-bottom:40px}
+
+/* reveal on scroll */
+.reveal{opacity:0;transform:translateY(30px);transition:.7s cubic-bezier(.2,.7,.2,1)}
+.reveal.on{opacity:1;transform:none}
+
+/* ===== メンバー ===== */
+.members{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:22px}
+.member{background:#fff;border-radius:24px;overflow:hidden;text-align:center;
+  box-shadow:0 14px 34px rgba(42,26,58,.12);transition:.25s;border-top:6px solid var(--c)}
+.member:hover{transform:translateY(-8px);box-shadow:0 22px 44px rgba(42,26,58,.22)}
+.member .photo{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;
+  font-size:3.4rem;font-weight:800;color:#fff;
+  background:linear-gradient(135deg,var(--c),#fff0)} /* ← 写真を入れるならここに <img> を置く */
+.member .photo span{filter:drop-shadow(0 3px 6px rgba(0,0,0,.2))}
+.member .body{padding:16px 14px 22px}
+.member .role{display:inline-block;font-size:.72rem;font-weight:700;color:#fff;
+  background:var(--c);padding:3px 12px;border-radius:999px;margin-bottom:8px}
+.member .name{font-size:1.3rem;font-weight:800}
+.member .cc{font-size:.85rem;color:#8a6d8a;margin-top:4px}
+
+/* ===== ライブ日程（タイムライン） ===== */
+.timeline{position:relative;max-width:640px;margin:0 auto;padding-left:34px}
+.timeline::before{content:"";position:absolute;left:9px;top:6px;bottom:6px;width:4px;
+  border-radius:4px;background:linear-gradient(var(--pink),var(--purple),var(--blue))}
+.gig{position:relative;background:#fff;border-radius:18px;padding:18px 22px;margin-bottom:20px;
+  box-shadow:0 10px 26px rgba(42,26,58,.1)}
+.gig::before{content:"";position:absolute;left:-30px;top:24px;width:16px;height:16px;
+  border-radius:50%;background:var(--pink);border:4px solid #fff;box-shadow:0 0 0 3px var(--pink)}
+.gig .time{font-weight:800;color:var(--pink);font-size:1.15rem}
+.gig .stage{font-weight:700}
+.gig .note{color:#8a6d8a;font-size:.9rem}
+
+/* ===== セットリスト ===== */
+.setlist{max-width:620px;margin:0 auto;list-style:none;counter-reset:s}
+.setlist li{counter-increment:s;display:flex;align-items:center;gap:16px;background:#fff;
+  border-radius:16px;padding:14px 20px;margin-bottom:12px;box-shadow:0 8px 20px rgba(42,26,58,.09);
+  transition:.2s}
+.setlist li:hover{transform:translateX(6px)}
+.setlist li::before{content:counter(s,decimal-leading-zero);font-family:"Pacifico",var(--font);
+  font-size:1.5rem;color:var(--purple);min-width:44px}
+.setlist .song{font-weight:800;font-size:1.05rem}
+.setlist .artist{color:#8a6d8a;font-size:.85rem}
+.encore{text-align:center;margin-top:8px;font-weight:800;color:var(--pink)}
+
+/* ===== ギャラリー & SNS ===== */
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.gallery .cell{aspect-ratio:1/1;border-radius:18px;display:flex;align-items:center;
+  justify-content:center;font-size:2rem;color:#fff;font-weight:800;
+  background:linear-gradient(135deg,var(--pink),var(--purple));opacity:.9} /* ← 写真差し替え可 */
+.gallery .cell:nth-child(3n){background:linear-gradient(135deg,var(--purple),var(--blue))}
+.gallery .cell:nth-child(3n+1){background:linear-gradient(135deg,var(--blue),var(--pink))}
+.sns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+.sns a{text-decoration:none;font-weight:800;color:#fff;padding:12px 26px;border-radius:999px;
+  box-shadow:0 10px 24px rgba(42,26,58,.18);transition:.2s}
+.sns a:hover{transform:translateY(-3px)}
+.sns .x{background:#111}
+.sns .ig{background:linear-gradient(45deg,#f09433,#dc2743,#bc1888)}
+.sns .yt{background:#ff0033}
+
+/* ===== フッター ===== */
+footer{text-align:center;padding:50px 20px 70px}
+footer .logo{font-family:"Pacifico",var(--font);font-size:1.8rem;
+  background:linear-gradient(90deg,var(--pink),var(--purple));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+footer small{color:#8a6d8a}
+</style>
+</head>
+<body>
+<div class="aurora"></div>
+<div class="stars"></div>
+
+<nav>
+  <a href="#members">メンバー</a>
+  <a href="#live">ライブ日程</a>
+  <a href="#setlist">セットリスト</a>
+  <a href="#gallery">ギャラリー</a>
+  <a href="#sns">SNS</a>
+</nav>
+
+<!-- ============ ヒーロー ============ -->
+<header class="hero">
+  <span class="tag">SCHOOL FESTIVAL LIVE</span>
+  <!-- ▼ グループ名 ▼ -->
+  <h1>ステラ☆メイツ</h1>
+  <!-- ▼ キャッチコピー ▼ -->
+  <p class="catch">わたしたちの全力、きらめきを、あなたに。✨</p>
+  <div class="when">
+    <!-- ▼ 文化祭名・日付・場所 ▼ -->
+    <span>📅 <b>2026.△.△</b>（日）</span>
+    <span>🏫 <b>△△高校 第○回文化祭</b></span>
+    <span>🎤 <b>体育館 特設ステージ</b></span>
+  </div>
+  <a class="btn" href="#live">ライブ情報をみる</a>
+  <div class="scrolldown">▼</div>
+</header>
+
+<!-- ============ メンバー ============ -->
+<section id="members">
+  <h2 class="sec-title"><span class="en">Members</span>メンバー紹介</h2>
+  <p class="sec-sub">個性ゆたかな5人。あなたの推しを見つけてね！</p>
+  <!-- ▼ メンバーを編集：--c がメンバーカラー、photo の span を写真に置き換え可 ▼ -->
+  <div class="members">
+    <div class="member reveal" style="--c:#ff5ea3">
+      <div class="photo"><span>あ</span></div>
+      <div class="body"><span class="role">センター</span>
+        <div class="name">あかり</div><div class="cc">元気いっぱい♡笑顔担当</div></div>
+    </div>
+    <div class="member reveal" style="--c:#38bdf8">
+      <div class="photo"><span>み</span></div>
+      <div class="body"><span class="role">リーダー</span>
+        <div class="name">みお</div><div class="cc">みんなをまとめるしっかり者</div></div>
+    </div>
+    <div class="member reveal" style="--c:#ffd76b">
+      <div class="photo"><span>ゆ</span></div>
+      <div class="body"><span class="role">ダンス</span>
+        <div class="name">ゆい</div><div class="cc">キレキレのパフォーマンス</div></div>
+    </div>
+    <div class="member reveal" style="--c:#8a5cff">
+      <div class="photo"><span>も</span></div>
+      <div class="body"><span class="role">ボーカル</span>
+        <div class="name">もえ</div><div class="cc">透きとおる歌声</div></div>
+    </div>
+    <div class="member reveal" style="--c:#3ecf8e">
+      <div class="photo"><span>さ</span></div>
+      <div class="body"><span class="role">ムードメーカー</span>
+        <div class="name">さき</div><div class="cc">いつも場を明るく♪</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ライブ日程 ============ -->
+<section id="live">
+  <h2 class="sec-title"><span class="en">Live Schedule</span>ライブ日程・場所</h2>
+  <p class="sec-sub">当日はこのスケジュールでステージに登場します！</p>
+  <!-- ▼ 出演回を編集 ▼ -->
+  <div class="timeline">
+    <div class="gig reveal">
+      <div class="time">11:00 – 11:30</div>
+      <div class="stage">体育館 特設ステージ</div>
+      <div class="note">オープニングステージ／新曲初披露！</div>
+    </div>
+    <div class="gig reveal">
+      <div class="time">14:00 – 14:40</div>
+      <div class="stage">体育館 特設ステージ</div>
+      <div class="note">メインステージ／人気曲メドレー</div>
+    </div>
+    <div class="gig reveal">
+      <div class="time">16:30 – 17:00</div>
+      <div class="stage">中庭 サブステージ</div>
+      <div class="note">ファイナル／みんなで大合唱🎉</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ セットリスト ============ -->
+<section id="setlist">
+  <h2 class="sec-title"><span class="en">Setlist</span>セットリスト・楽曲</h2>
+  <p class="sec-sub">メインステージで披露する予定の楽曲です♪</p>
+  <!-- ▼ 曲を編集 ▼ -->
+  <ol class="setlist">
+    <li><div><div class="song">キラメキ・スターター</div><div class="artist">オリジナル曲</div></div></li>
+    <li><div><div class="song">サマー・トゥインクル</div><div class="artist">カバー</div></div></li>
+    <li><div><div class="song">まっすぐ、キミへ</div><div class="artist">バラード</div></div></li>
+    <li><div><div class="song">ダンスホール☆ナイト</div><div class="artist">アップテンポ</div></div></li>
+    <li><div><div class="song">ステラ・アンセム</div><div class="artist">オリジナル曲</div></div></li>
+  </ol>
+  <p class="encore">＼ アンコールもお楽しみに！／</p>
+</section>
+
+<!-- ============ ギャラリー ============ -->
+<section id="gallery">
+  <h2 class="sec-title"><span class="en">Gallery</span>写真ギャラリー</h2>
+  <p class="sec-sub">練習風景やオフショット。当日の写真も追加予定！</p>
+  <!-- ▼ 写真を入れる場合は各 .cell の中に <img src="..."> を入れて絵文字を消してください ▼ -->
+  <div class="gallery">
+    <div class="cell reveal">📸</div>
+    <div class="cell reveal">🎶</div>
+    <div class="cell reveal">💖</div>
+    <div class="cell reveal">✨</div>
+    <div class="cell reveal">🎤</div>
+    <div class="cell reveal">🌟</div>
+  </div>
+</section>
+
+<!-- ============ SNS ============ -->
+<section id="sns" style="text-align:center">
+  <h2 class="sec-title"><span class="en">Follow us</span>SNS</h2>
+  <p class="sec-sub">最新情報はSNSでチェック＆フォローしてね！</p>
+  <!-- ▼ 各リンクの href="#" を実際のURLに変更 ▼ -->
+  <div class="sns">
+    <a class="x"  href="#" target="_blank" rel="noopener">✕ (Twitter)</a>
+    <a class="ig" href="#" target="_blank" rel="noopener">📷 Instagram</a>
+    <a class="yt" href="#" target="_blank" rel="noopener">▶ YouTube</a>
+  </div>
+</section>
+
+<footer>
+  <div class="logo">ステラ☆メイツ</div>
+  <small>© 2026 ステラ☆メイツ / △△高校 文化祭実行委員会</small>
+</footer>
+
+<script>
+// スクロールで各要素をふわっと表示
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('on'); io.unobserve(e.target);} });
+},{threshold:.15});
+document.querySelectorAll('.reveal').forEach((el,i)=>{
+  el.style.transitionDelay=(i%5*0.08)+'s';
+  io.observe(el);
+});
+</script>
+</body>
+</html>
